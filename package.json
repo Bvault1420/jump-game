@@ -1,0 +1,10 @@
+{
+  "name": "dayflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DayFlow Krypto Dashboard mit lokalem Dev-Server",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
