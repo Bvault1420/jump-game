@@ -2,34 +2,65 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { cn } from "@/lib/utils";
+import { supabase, isSupabaseConfigured } from "@/lib/supabaseClient";
 
-/** Navigation items for the three main areas of the app. */
-const navItems = [
+/** Core app navigation — always visible. */
+const mainNavItems = [
   { href: "/", label: "Feed", icon: "🎮" },
   { href: "/create", label: "Create", icon: "✨" },
-  { href: "/profile", label: "Profile", icon: "👤" },
 ] as const;
 
 /**
- * Main navigation bar.
- * - Desktop: fixed top bar with horizontal links
- * - Mobile: fixed bottom bar (app-style navigation)
+ * Main navigation bar with auth-aware links.
+ * Logged in → Profile + Logout | Logged out → Login
+ * Desktop: top bar | Mobile: bottom bar
  */
 export default function Navbar() {
   const pathname = usePathname();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const authNavItems = user
+    ? [
+        { href: "/profile", label: "Profile", icon: "👤" },
+        { href: "/logout", label: "Logout", icon: "🚪" },
+      ]
+    : [{ href: "/login", label: "Login", icon: "🔑" }];
+
+  const allNavItems = [...mainNavItems, ...authNavItems];
 
   return (
     <>
-      {/* Desktop navigation — top of the screen */}
+      {/* Desktop — top */}
       <header className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md">
         <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="text-lg font-bold tracking-tight text-white">
+          <Link
+            href="/"
+            className="text-lg font-bold tracking-tight text-white"
+          >
             Jump<span className="text-violet-400">Game</span>
           </Link>
 
           <ul className="flex items-center gap-1">
-            {navItems.map((item) => {
+            {allNavItems.map((item) => {
               const isActive = pathname === item.href;
 
               return (
@@ -52,13 +83,13 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile navigation — bottom of the screen */}
+      {/* Mobile — bottom */}
       <nav
         className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-zinc-950/90 backdrop-blur-md"
         aria-label="Main navigation"
       >
-        <ul className="flex items-center justify-around px-2 py-2">
-          {navItems.map((item) => {
+        <ul className="flex items-center justify-around px-1 py-2">
+          {allNavItems.map((item) => {
             const isActive = pathname === item.href;
 
             return (

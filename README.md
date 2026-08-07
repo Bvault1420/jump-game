@@ -2,38 +2,64 @@
 
 A web platform to discover, create, and play bite-sized games in a scrollable feed.
 
-## Day 1 — Project Skeleton
-
-Three main areas:
-
-- **Feed** (`/`) — browse all games
-- **Create** (`/create`) — create new games (placeholder)
-- **Profile** (`/profile`) — your account and games (placeholder)
-
 ## Tech Stack
 
 - Next.js 16 (App Router)
 - TypeScript
 - Tailwind CSS v4
+- Supabase (Auth + Database)
 
 ## Project Structure
 
 ```
-/app              → Pages (Feed, Create, Profile)
-/app/create       → Create page
-/app/profile      → Profile page
-/components       → Reusable UI (Navbar, GameCard)
-/lib              → Shared utilities
+/app              → Pages (Feed, Create, Profile, Login, Logout)
+/app/api/games    → API routes (list, create)
+/components       → Navbar, GameCard
+/lib              → Supabase clients, getUser, types, database.sql
 ```
 
 ## Getting Started
 
+### 1. Install dependencies
+
 ```bash
 npm install
+```
+
+### 2. Configure Supabase
+
+Copy the example env file and add your keys:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+```
+
+### 3. Create the database table
+
+Open the Supabase SQL Editor and run the script in `lib/database.sql`.
+
+### 4. Start the dev server
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
+
+## Day 2 Features
+
+- **Auth** — Login, Register, Logout via Supabase
+- **Session** — Cookie-based session with middleware refresh
+- **Games API** — `GET /api/games/list`, `POST /api/games/create`
+- **Feed** — Loads games from Supabase
+- **Create** — Form to publish new games (dummy code placeholder)
 
 ## Scripts
 
