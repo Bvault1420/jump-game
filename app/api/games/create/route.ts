@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
+import { generateGameCodeWithAI } from "@/lib/ai/generateGameCode";
+import { AIError, getAIErrorMessage } from "@/lib/ai/errors";
 import { getCurrentUser } from "@/lib/getUser";
-import { generateGameCode, parseGameType } from "@/lib/gameGenerator";
+import { parseGameType } from "@/lib/gameGenerator";
 import { getSupabaseServerClientOrNull } from "@/lib/supabaseServer";
 
 /**
  * POST /api/games/create
  * Body: { title, description, gameType }
- * Generates dummy game code and stores the game in Supabase.
+ * Generates game code via AI (with dummy fallback) and stores in Supabase.
  */
 export async function POST(request: Request) {
   const supabase = await getSupabaseServerClientOrNull();
@@ -46,8 +48,29 @@ export async function POST(request: Request) {
     );
   }
 
-  // Dummy generator today — swap with AI API call later
-  const code = generateGameCode(gameType, description);
+  let codeResult;
+
+  try {
+    codeResult = await generateGameCodeWithAI(
+      gameType,
+      title,
+      description
+    );
+  } catch (error) {
+    if (error instanceof AIError && error.code === "CONTENT_FILTER") {
+      return NextResponse.json(
+        { error: getAIErrorMessage(error) },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        error: getAIErrorMessage(error),
+      },
+      { status: 500 }
+    );
+  }
 
   const { data, error } = await supabase
     .from("games")
@@ -55,7 +78,7 @@ export async function POST(request: Request) {
       creator_id: user.id,
       title,
       description,
-      code,
+      code: codeResult.code,
       likes: 0,
     })
     .select("id")
@@ -65,5 +88,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, id: data.id });
+  return NextResponse.json({
+    success: true,
+    id: data.id,
+    codeSource: codeResult.source,
+    provider: codeResult.provider,
+    message: codeResult.message,
+  });
 }

@@ -1,6 +1,6 @@
 /**
  * Supported mini-game types for the AI Game Creator.
- * Later, an AI API will pick or refine these based on the user's description.
+ * Dummy templates below — production AI path: lib/ai/generateGameCode.ts
  */
 export type GameType = "runner" | "clicker" | "platformer";
 

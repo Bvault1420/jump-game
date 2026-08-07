@@ -53,6 +53,23 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Day 5 — AI & Deploy
+
+- **Multi-provider AI** — OpenAI, Groq, Gemini (`lib/ai/`)
+- **Real game code generation** — with template fallback on errors
+- **Image assets** — DALL-E / Gemini Imagen prep (`POST /api/ai/generate-image`)
+- **AI status** — `GET /api/ai/status`
+- **Deploy** — see `DEPLOY.md` and `vercel.json`
+
+### AI environment variables
+
+```env
+AI_PROVIDER=openai          # optional: force provider
+OPENAI_API_KEY=sk-...
+GROQ_API_KEY=gsk_...
+GEMINI_API_KEY=...
+```
+
 ## Day 4 Features
 
 - **Likes** — toggle likes per game (`POST /api/likes/toggle`)
@@ -88,3 +105,7 @@ Run the **Day 4 section** in `lib/database.sql` for `likes`, `comments`, and `pr
 | `npm run build` | Production build         |
 | `npm run start` | Start production server  |
 | `npm run lint`  | Run ESLint               |
+
+## Deploy
+
+See [DEPLOY.md](./DEPLOY.md) for Vercel deployment and production env vars.

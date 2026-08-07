@@ -167,3 +167,35 @@ CREATE POLICY "comments_insert_own"
   WITH CHECK (auth.uid() = user_id);
 
 CREATE INDEX IF NOT EXISTS comments_game_id_idx ON public.comments (game_id);
+
+-- ============================================================
+-- DAY 5: Game assets (AI-generated thumbnails — optional)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.game_assets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  game_id UUID NOT NULL REFERENCES public.games(id) ON DELETE CASCADE,
+  asset_url TEXT NOT NULL,
+  provider TEXT NOT NULL DEFAULT 'openai',
+  prompt TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.game_assets ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "game_assets_select_public"
+  ON public.game_assets
+  FOR SELECT
+  USING (true);
+
+CREATE POLICY "game_assets_insert_own"
+  ON public.game_assets
+  FOR INSERT
+  WITH CHECK (
+    auth.uid() IN (
+      SELECT creator_id FROM public.games WHERE id = game_id
+    )
+  );
+
+CREATE INDEX IF NOT EXISTS game_assets_game_id_idx ON public.game_assets (game_id);
+
