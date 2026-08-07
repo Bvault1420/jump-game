@@ -53,6 +53,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Day 4 Features
+
+- **Likes** — toggle likes per game (`POST /api/likes/toggle`)
+- **Comments** — post and list comments per game
+- **Ranking** — feed sorted by likes, then date
+- **Profiles** — creator display names, stats (total likes/comments)
+- **TikTok-style feed** — large cards, animations, Play/View/Like
+- **Game viewer** — like & comment while playing
+
+Run the **Day 4 section** in `lib/database.sql` for `likes`, `comments`, and `profiles` tables.
+
 ## Day 3 Features
 
 - **AI Game Creator** — form with title, description, game type (runner / clicker / platformer)
