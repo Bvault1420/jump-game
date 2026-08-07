@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/getUser";
+import { generateGameCode, parseGameType } from "@/lib/gameGenerator";
 import { getSupabaseServerClientOrNull } from "@/lib/supabaseServer";
 
 /**
  * POST /api/games/create
- * Body: { title, description }
- * Creates a new game for the authenticated user.
+ * Body: { title, description, gameType }
+ * Generates dummy game code and stores the game in Supabase.
  */
 export async function POST(request: Request) {
   const supabase = await getSupabaseServerClientOrNull();
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const description =
     typeof body.description === "string" ? body.description.trim() : "";
+  const gameTypeRaw =
+    typeof body.gameType === "string" ? body.gameType.trim() : "runner";
+  const gameType = parseGameType(gameTypeRaw);
 
   if (!title || !description) {
     return NextResponse.json(
@@ -35,19 +39,31 @@ export async function POST(request: Request) {
     );
   }
 
-  const code = "// TODO: KI-Code";
+  if (!gameType) {
+    return NextResponse.json(
+      { error: "Invalid gameType. Use runner, clicker, or platformer." },
+      { status: 400 }
+    );
+  }
 
-  const { error } = await supabase.from("games").insert({
-    creator_id: user.id,
-    title,
-    description,
-    code,
-    likes: 0,
-  });
+  // Dummy generator today — swap with AI API call later
+  const code = generateGameCode(gameType, description);
+
+  const { data, error } = await supabase
+    .from("games")
+    .insert({
+      creator_id: user.id,
+      title,
+      description,
+      code,
+      likes: 0,
+    })
+    .select("id")
+    .single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, id: data.id });
 }

@@ -78,6 +78,7 @@ export default function FeedPage() {
           {games.map((game) => (
             <GameCard
               key={game.id}
+              id={game.id}
               title={game.title}
               description={game.description}
               likes={game.likes}
