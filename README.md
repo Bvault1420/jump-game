@@ -53,6 +53,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Day 3 Features
+
+- **AI Game Creator** — form with title, description, game type (runner / clicker / platformer)
+- **Dummy generator** — `lib/gameGenerator.ts` (swap with AI API later)
+- **Game preview** — `/game/[id]` with code view and Play button
+- **Game play** — `/game/[id]/play` runs code in sandboxed iframe
+- **Feed & Profile** — Play and View buttons on every game card
+
 ## Day 2 Features
 
 - **Auth** — Login, Register, Logout via Supabase
