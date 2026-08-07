@@ -7,16 +7,13 @@ import type { User } from "@supabase/supabase-js";
 import { cn } from "@/lib/utils";
 import { supabase, isSupabaseConfigured } from "@/lib/supabaseClient";
 
-/** Core app navigation — always visible. */
 const mainNavItems = [
   { href: "/", label: "Feed", icon: "🎮" },
   { href: "/create", label: "Create", icon: "✨" },
 ] as const;
 
 /**
- * Main navigation bar with auth-aware links.
- * Logged in → Profile + Logout | Logged out → Login
- * Desktop: top bar | Mobile: bottom bar
+ * Navigation bar — glass effect, animated active states, auth-aware links.
  */
 export default function Navbar() {
   const pathname = usePathname();
@@ -49,12 +46,11 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Desktop — top */}
-      <header className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-md">
-        <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+      <header className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-zinc-950/70 backdrop-blur-xl">
+        <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
           <Link
             href="/"
-            className="text-lg font-bold tracking-tight text-white"
+            className="text-lg font-bold tracking-tight text-white transition-opacity hover:opacity-90"
           >
             Jump<span className="text-violet-400">Game</span>
           </Link>
@@ -68,9 +64,9 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     className={cn(
-                      "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                      "rounded-full px-4 py-2 text-sm font-medium transition-all duration-300",
                       isActive
-                        ? "bg-violet-500 text-white"
+                        ? "bg-violet-500 text-white shadow-lg shadow-violet-500/30 scale-105"
                         : "text-zinc-400 hover:bg-white/5 hover:text-white"
                     )}
                   >
@@ -83,9 +79,8 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile — bottom */}
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-zinc-950/90 backdrop-blur-md"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-zinc-950/90 backdrop-blur-xl"
         aria-label="Main navigation"
       >
         <ul className="flex items-center justify-around px-1 py-2">
@@ -97,8 +92,10 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-colors",
-                    isActive ? "text-violet-400" : "text-zinc-500"
+                    "flex flex-col items-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-all duration-300",
+                    isActive
+                      ? "text-violet-400 scale-110"
+                      : "text-zinc-500 hover:text-zinc-300"
                   )}
                 >
                   <span className="text-lg leading-none" aria-hidden="true">

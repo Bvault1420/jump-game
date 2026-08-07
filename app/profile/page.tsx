@@ -2,17 +2,31 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import GameCard from "@/components/GameCard";
+import ProfileGameCard from "@/components/ProfileGameCard";
 import { supabase, isSupabaseConfigured } from "@/lib/supabaseClient";
-import type { Game } from "@/lib/types";
+import type { ProfileGame } from "@/lib/types";
 import type { User } from "@supabase/supabase-js";
 
+interface ProfileStats {
+  game_count: number;
+  total_likes: number;
+  total_comments: number;
+}
+
+interface ProfileResponse {
+  games: ProfileGame[];
+  stats: ProfileStats;
+  user: { email?: string; display_name: string };
+}
+
 /**
- * Profile page — shows the logged-in user and their created games.
+ * Profile — stats, total likes/comments, and list of own games.
  */
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
-  const [games, setGames] = useState<Game[]>([]);
+  const [games, setGames] = useState<ProfileGame[]>([]);
+  const [stats, setStats] = useState<ProfileStats | null>(null);
+  const [displayName, setDisplayName] = useState("Player");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,9 +47,17 @@ export default function ProfilePage() {
 
       try {
         const res = await fetch("/api/games/my");
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error ?? "Failed to load games");
-        setGames(data);
+        const data: ProfileResponse = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(
+            (data as { error?: string }).error ?? "Failed to load profile"
+          );
+        }
+
+        setGames(data.games ?? []);
+        setStats(data.stats ?? null);
+        setDisplayName(data.user?.display_name ?? "Player");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Something went wrong");
       } finally {
@@ -56,12 +78,12 @@ export default function ProfilePage() {
 
   if (!loading && !user) {
     return (
-      <div className="mx-auto max-w-md text-center">
+      <div className="mx-auto max-w-md text-center animate-fade-in-up">
         <h1 className="text-2xl font-bold text-white">Your Profile</h1>
-        <p className="mt-2 text-zinc-400">Log in to see your games.</p>
+        <p className="mt-2 text-zinc-400">Log in to see your stats and games.</p>
         <Link
           href="/login"
-          className="mt-6 inline-block rounded-xl bg-violet-500 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-400"
+          className="mt-6 inline-block rounded-xl bg-violet-500 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-violet-400 hover:scale-105"
         >
           Login
         </Link>
@@ -70,31 +92,48 @@ export default function ProfilePage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl animate-fade-in-up">
       <header className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight text-white">
           Your Profile
         </h1>
         <p className="mt-2 text-zinc-400">
-          Manage your account and track your creations.
+          Track your creations and community engagement.
         </p>
       </header>
 
-      <div className="mb-8 flex items-center gap-4 rounded-2xl border border-white/10 bg-zinc-900/50 p-6">
-        <div
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-violet-500/20 text-2xl"
-          aria-hidden="true"
-        >
-          👤
+      <div className="mb-8 rounded-2xl border border-white/10 bg-gradient-to-br from-violet-600/20 via-zinc-900/80 to-zinc-900/80 p-6">
+        <div className="flex items-center gap-4">
+          <div
+            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/30 text-2xl ring-2 ring-violet-500/30"
+            aria-hidden="true"
+          >
+            👤
+          </div>
+          <div>
+            <p className="text-xl font-bold text-white">{displayName}</p>
+            <p className="text-sm text-zinc-400">{user?.email}</p>
+          </div>
         </div>
-        <div>
-          <p className="text-lg font-semibold text-white">
-            {user?.email ?? "Player"}
-          </p>
-          <p className="text-sm text-zinc-400">
-            {loading ? "…" : `${games.length} game${games.length === 1 ? "" : "s"} created`}
-          </p>
-        </div>
+
+        {stats && (
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="rounded-xl bg-black/30 px-4 py-3 text-center">
+              <p className="text-2xl font-bold text-white">{stats.game_count}</p>
+              <p className="text-xs text-zinc-500">Games</p>
+            </div>
+            <div className="rounded-xl bg-black/30 px-4 py-3 text-center">
+              <p className="text-2xl font-bold text-rose-300">{stats.total_likes}</p>
+              <p className="text-xs text-zinc-500">Total likes</p>
+            </div>
+            <div className="rounded-xl bg-black/30 px-4 py-3 text-center">
+              <p className="text-2xl font-bold text-cyan-300">
+                {stats.total_comments}
+              </p>
+              <p className="text-xs text-zinc-500">Comments</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {loading && (
@@ -110,9 +149,6 @@ export default function ProfilePage() {
       {!loading && !error && games.length === 0 && (
         <div className="rounded-2xl border border-dashed border-white/15 bg-zinc-900/30 p-10 text-center">
           <p className="text-lg text-zinc-300">No games yet.</p>
-          <p className="mt-2 text-sm text-zinc-500">
-            Use the AI Game Creator to publish your first mini-game.
-          </p>
           <Link
             href="/create"
             className="mt-6 inline-block rounded-xl bg-violet-500 px-6 py-3 text-sm font-semibold text-white hover:bg-violet-400"
@@ -123,16 +159,12 @@ export default function ProfilePage() {
       )}
 
       {!loading && games.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+            Your games
+          </h2>
           {games.map((game) => (
-            <GameCard
-              key={game.id}
-              id={game.id}
-              title={game.title}
-              description={game.description}
-              likes={game.likes}
-              compact
-            />
+            <ProfileGameCard key={game.id} game={game} />
           ))}
         </div>
       )}
